@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SiDamping PKH - Sistem Informasi Pendampingan Sosial</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tealpkh: {
+                            50: '#F0FDFA',
+                            100: '#CCFBF1',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E',
+                            800: '#115E59',
+                            900: '#134E4A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F1F5F9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-enter { animation: slideUpFade 0.25s ease-out forwards; }
+        #signatureCanvas { touch-action: none; cursor: crosshair; }
+        @media print {
+            body { background: white !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-tealpkh-100 selection:text-tealpkh-800">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-tealpkh-700 text-white flex items-center justify-center shadow-sm">
+                <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-900 leading-tight text-lg">SiDamping</h1>
+                <p class="text-xs font-medium text-tealpkh-700">PKH Mobile System</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+            <button onclick="switchTab('beranda')" data-nav="beranda" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Beranda</span>
+            </button>
+            <button onclick="switchTab('masterkpm')" data-nav="masterkpm" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <span>Master Data KPM</span>
+            </button>
+            <button onclick="switchTab('p2k2')" data-nav="p2k2" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>P2K2 / FDS</span>
+            </button>
+            <button onclick="switchTab('verifikasi')" data-nav="verifikasi" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                <span>Verifikasi Komitmen</span>
+            </button>
+            <button onclick="switchTab('homevisit')" data-nav="homevisit" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Home Visit & Skoring</span>
+            </button>
+            <button onclick="switchTab('bansos')" data-nav="bansos" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                <span>Pengawalan Bansos</span>
+            </button>
+            <button onclick="switchTab('jurnal')" data-nav="jurnal" class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span>Jurnal & Laporan</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-xl p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-tealpkh-100 text-tealpkh-800 font-bold text-sm flex items-center justify-center shrink-0">BS</div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-900 truncate">Budi Santoso, S.Sos</p>
+                    <p class="text-[11px] text-slate-500 truncate">Pendamping Kec. Sukamaju</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="lg:pl-64 flex flex-col min-h-screen">
+        <!-- STICKY TOP HEADER -->
+        <header class="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 lg:px-8">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="lg:hidden w-9 h-9 rounded-xl bg-tealpkh-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-sm lg:text-base font-bold text-slate-900 truncate">SiDamping PKH</h2>
+                        <p class="text-xs text-slate-500 flex items-center gap-1 truncate">
+                            <i data-lucide="map-pin" class="w-3 h-3 text-tealpkh-600 shrink-0"></i>
+                            Kec. Sukamaju, Jawa Timur
+                        </p>
+                    </div>
+                </div>
+                <button id="networkToggleBtn" onclick="toggleNetworkStatus()" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 shrink-0">
+                    <span id="networkDot" class="w-2 h-2 rounded-full"></span>
+                    <span id="networkText">Online</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- OFFLINE BANNER -->
+        <div id="offlineBanner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-center">
+            <p class="text-xs font-medium text-amber-800 flex items-center justify-center gap-1.5">
+                <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+                Mode Offline Aktif — Semua perubahan disimpan di localStorage perangkat.
+            </p>
+        </div>
+
+        <!-- CONTENT CONTAINER -->
+        <main class="flex-1 px-4 py-5 pb-24 lg:px-8 lg:pb-10 max-w-5xl w-full mx-auto">
+
+            <!-- ================= 1. BERANDA ================= -->
+            <section id="view-beranda" class="space-y-5">
+                <div class="bg-gradient-to-br from-tealpkh-700 to-tealpkh-900 rounded-2xl p-5 lg:p-6 text-white shadow-md relative overflow-hidden">
+                    <div class="relative z-10">
+                        <p class="text-tealpkh-100 text-xs font-semibold uppercase tracking-wider mb-1" id="todayDateLabel">Memuat tanggal...</p>
+                        <h3 class="text-xl lg:text-2xl font-bold mb-1">Selamat Bertugas, Budi Santoso!</h3>
+                        <p class="text-tealpkh-100 text-xs lg:text-sm max-w-xl">Kelola Master Data KPM lengkap dengan titik koordinat GPS & foto rumah, pantau P2K2, verifikasi komitmen, hingga laporan jurnal harian.</p>
+                    </div>
+                    <i data-lucide="shield-check" class="w-28 h-28 text-white/10 absolute -right-4 -bottom-4"></i>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-9 h-9 rounded-xl bg-tealpkh-50 text-tealpkh-700 flex items-center justify-center">
+                                <i data-lucide="database" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-tealpkh-700 bg-tealpkh-50 px-2 py-0.5 rounded-full">Aktif</span>
+                        </div>
+                        <p id="statTotalKpm" class="text-2xl font-extrabold text-slate-900">0</p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Total KPM</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Bulan Ini</span>
+                        </div>
+                        <p id="statP2k2" class="text-2xl font-extrabold text-slate-900">0%</p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">P2K2 Selesai</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">Faskes/Dik</span>
+                        </div>
+                        <p id="statVerifikasi" class="text-2xl font-extrabold text-slate-900">0/0</p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Verifikasi Selesai</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">KKS</span>
+                        </div>
+                        <p id="statTiket" class="text-2xl font-extrabold text-slate-900">0</p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Tiket Kendala Aktif</p>
+                    </div>
+                </div>
+
+                <!-- Quick Access Modules -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-900 mb-3">Akses Cepat Modul</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <button onclick="switchTab('masterkpm')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-tealpkh-100 text-tealpkh-700 flex items-center justify-center"><i data-lucide="database" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">Master KPM</span>
+                        </button>
+                        <button onclick="switchTab('p2k2')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">P2K2 / FDS</span>
+                        </button>
+                        <button onclick="switchTab('verifikasi')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">Verifikasi</span>
+                        </button>
+                        <button onclick="switchTab('homevisit')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i data-lucide="home" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">Home Visit</span>
+                        </button>
+                        <button onclick="switchTab('bansos')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="shield-alert" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">Tiket KKS</span>
+                        </button>
+                        <button onclick="switchTab('jurnal')" class="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl border border-slate-200 hover:border-tealpkh-500 hover:bg-tealpkh-50/40 transition active:scale-95 shadow-sm">
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                            <span class="text-xs font-bold text-slate-800 text-center">Jurnal</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 2. MASTER DATA KPM (MODUL UTAMA) ================= -->
+            <section id="view-masterkpm" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Master Data KPM</h3>
+                        <p class="text-xs text-slate-500">Data No KK, NIK, anggota keluarga, komponen, koordinat GPS & foto rumah.</p>
+                    </div>
+                    <button onclick="openKpmFormModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        Tambah KPM Baru
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="masterSearchInput" oninput="renderMasterKpmList()" placeholder="Cari Nama Pengurus, NIK, No KK, atau Alamat / RT / RW..."
+                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-slate-200 shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600">
+                </div>
+
+                <!-- Filter Pills -->
+                <div id="masterFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <!-- Count Info -->
+                <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                    <span id="masterCountLabel" class="font-semibold">Menampilkan 0 KPM</span>
+                    <span class="text-[11px] bg-white border border-slate-200 px-2.5 py-0.5 rounded-full font-medium">Klik Detail untuk Foto Rumah & Anggota</span>
+                </div>
+
+                <!-- Cards List -->
+                <div id="masterKpmCards" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </section>
+
+            <!-- ================= 3. P2K2 / FDS ================= -->
+            <section id="view-p2k2" class="hidden space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">P2K2 / FDS (Pertemuan Kelompok)</h3>
+                    <p class="text-xs text-slate-500">E-Absensi kehadiran KPM dan unggah bukti foto dengan watermark GPS & waktu otomatis.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Pilih Kelompok KPM</label>
+                    <select id="p2k2GroupSelect" onchange="renderP2k2List()" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-tealpkh-600">
+                        <option value="Kelompok Melati - Desa Sukamaju">Kelompok Melati - Desa Sukamaju</option>
+                        <option value="Kelompok Mawar - Desa Harapan">Kelompok Mawar - Desa Harapan</option>
+                    </select>
+                </div>
+
+                <!-- Watermark Geo-Tagging Photo -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-tealpkh-700"></i>
+                            Foto Kegiatan (Geo-Tagging Otomatis)
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition active:scale-95">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            Unggah / Ambil Foto
+                            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleP2k2Photo(event)">
+                        </label>
+                        <button onclick="simulateP2k2Photo()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-tealpkh-50 text-tealpkh-800 border border-tealpkh-200 hover:bg-tealpkh-100 text-xs font-bold transition active:scale-95">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            Simulasi Foto Watermark
+                        </button>
+                    </div>
+                    <div id="p2k2PhotoPreviewWrap" class="hidden space-y-2 pt-1">
+                        <canvas id="p2k2Canvas" class="w-full h-auto rounded-xl border border-slate-200 block"></canvas>
+                        <button onclick="clearP2k2Photo()" class="text-xs font-bold text-rose-600 hover:underline">Hapus Foto</button>
+                    </div>
+                </div>
+
+                <!-- E-Absensi Checklist -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-slate-900">Checklist Kehadiran Anggota</h4>
+                        <span id="p2k2BadgeCount" class="text-xs font-bold bg-tealpkh-50 text-tealpkh-700 px-2.5 py-1 rounded-full">0 Hadir</span>
+                    </div>
+                    <div id="p2k2MemberList" class="divide-y divide-slate-100"></div>
+                    <div class="p-4 bg-slate-50 border-t border-slate-100">
+                        <button onclick="saveP2k2()" class="w-full py-3 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            Simpan Absensi P2K2
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 4. VERIFIKASI KOMITMEN ================= -->
+            <section id="view-verifikasi" class="hidden space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Verifikasi Komitmen (Faskes & Fasdik)</h3>
+                    <p class="text-xs text-slate-500">Pilih fasilitas kesehatan/sekolah, cek kehadiran, dan tanda tangan digital petugas.</p>
+                </div>
+
+                <div class="flex gap-2 bg-slate-200/70 p-1 rounded-xl">
+                    <button onclick="setVerifikasiKat('Kesehatan')" id="btnVerKes" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition">Kesehatan (Posyandu)</button>
+                    <button onclick="setVerifikasiKat('Pendidikan')" id="btnVerPen" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition">Pendidikan (Sekolah)</button>
+                </div>
+
+                <div id="verifikasiList" class="space-y-2.5"></div>
+
+                <!-- Digital Signature Pad -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Tanda Tangan Digital Petugas</h4>
+                            <p id="verSignerRole" class="text-xs text-slate-500">Bidan Desa / Kader Posyandu</p>
+                        </div>
+                        <button onclick="clearSignature()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100">Hapus</button>
+                    </div>
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+                        <canvas id="signatureCanvas" class="w-full h-40 block"></canvas>
+                    </div>
+                    <input type="text" id="verSignerName" placeholder="Nama lengkap petugas (mis: Bd. Siti Aminah)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600">
+                    <button onclick="saveVerifikasi()" class="w-full py-3 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white font-bold text-sm transition active:scale-[0.98]">
+                        Simpan Berita Acara Verifikasi
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= 5. HOME VISIT & SKORING GRADUASI ================= -->
+            <section id="view-homevisit" class="hidden space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Home Visit & Skoring Graduasi</h3>
+                    <p class="text-xs text-slate-500">Checklist kondisi rumah (lantai, dinding, atap, aset) untuk hitung skor kelayakan otomatis.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilih KPM yang Dikunjungi</label>
+                        <select id="hvKpmSelect" onchange="loadHvForKpm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-tealpkh-600"></select>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Checklist Kondisi Rumah & Aset</p>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <input type="checkbox" class="hv-check mt-0.5 w-4 h-4 accent-tealpkh-700" onchange="calcHvScore()">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Lantai Rumah Layak (Keramik / Semen Halus)</p>
+                                <p class="text-[11px] text-slate-500">Bukan lantai tanah atau papan lapuk (+25 poin)</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <input type="checkbox" class="hv-check mt-0.5 w-4 h-4 accent-tealpkh-700" onchange="calcHvScore()">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Dinding Permanen (Tembok / Bata)</p>
+                                <p class="text-[11px] text-slate-500">Bukan bilik bambu / kayu sederhana (+25 poin)</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <input type="checkbox" class="hv-check mt-0.5 w-4 h-4 accent-tealpkh-700" onchange="calcHvScore()">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Atap Permanen & Layak (Genteng / Galvalum)</p>
+                                <p class="text-[11px] text-slate-500">Kondisi baik dan tidak bocor (+25 poin)</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <input type="checkbox" class="hv-check mt-0.5 w-4 h-4 accent-tealpkh-700" onchange="calcHvScore()">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">Memiliki Aset Produktif / Kendaraan Layak / Usaha</p>
+                                <p class="text-[11px] text-slate-500">Penghasilan keluarga stabil di atas UMK (+25 poin)</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="hvResultBox" class="p-4 rounded-xl border bg-slate-50 border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-600">Hasil Skor Kelayakan</p>
+                            <p id="hvStatusText" class="text-sm font-extrabold text-slate-900">Masih Layak Menerima Bantuan</p>
+                        </div>
+                        <span id="hvScoreBadge" class="text-xl font-extrabold text-tealpkh-700">0/100</span>
+                    </div>
+
+                    <textarea id="hvCatatan" rows="2" placeholder="Catatan hasil kunjungan rumah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600"></textarea>
+
+                    <button onclick="saveHomeVisit()" class="w-full py-3 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white font-bold text-sm transition active:scale-[0.98]">
+                        Simpan Hasil Home Visit
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= 6. PENGAWALAN BANSOS & TIKET KKS ================= -->
+            <section id="view-bansos" class="hidden space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Pengawalan Bansos & Tiket Kendala KKS</h3>
+                    <p class="text-xs text-slate-500">Catat kendala kartu KKS (terblokir, tertelan, saldo belum masuk) dan pantau statusnya.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <h4 class="text-sm font-bold text-slate-900">Buat Tiket Kendala Baru</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <select id="tiketKpmSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600"></select>
+                        <select id="tiketJenisSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600">
+                            <option value="KKS Terblokir">KKS Terblokir</option>
+                            <option value="Kartu Tertelan di ATM">Kartu Tertelan di ATM</option>
+                            <option value="Saldo Belum Masuk">Saldo Belum Masuk</option>
+                            <option value="Kartu Rusak / Lupa PIN">Kartu Rusak / Lupa PIN</option>
+                        </select>
+                    </div>
+                    <textarea id="tiketKetInput" rows="2" placeholder="Kronologi / lokasi bank / ATM..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-tealpkh-600"></textarea>
+                    <button onclick="addTiket()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition active:scale-[0.98]">
+                        Kirim Tiket Kendala KKS
+                    </button>
+                </div>
+
+                <div id="tiketListContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- ================= 7. JURNAL HARIAN & LAPORAN ================= -->
+            <section id="view-jurnal" class="hidden space-y-4">
+                <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Jurnal Harian & Laporan</h3>
+                        <p class="text-xs text-slate-500">Rekap otomatis seluruh aktivitas pendampingan yang tercatat di aplikasi.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyJurnal()" class="px-4 py-2.5 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Salin
+                        </button>
+                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Print
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hidden print-only mb-4 border-b-2 border-slate-800 pb-3">
+                    <h2 class="text-xl font-bold text-slate-900">LAPORAN JURNAL HARIAN PENDAMPING SOSIAL PKH</h2>
+                    <p class="text-sm text-slate-700">Nama: Budi Santoso, S.Sos | Wilayah: Kec. Sukamaju, Jawa Timur</p>
+                </div>
+
+                <div id="jurnalListContainer" class="space-y-2.5"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('beranda')" data-nav="beranda" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+                <i data-lucide="home" class="w-5 h-5"></i><span>Beranda</span>
+            </button>
+            <button onclick="switchTab('masterkpm')" data-nav="masterkpm" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+                <i data-lucide="database" class="w-5 h-5"></i><span>Master KPM</span>
+            </button>
+            <button onclick="switchTab('p2k2')" data-nav="p2k2" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+                <i data-lucide="users" class="w-5 h-5"></i><span>P2K2</span>
+            </button>
+            <button onclick="switchTab('verifikasi')" data-nav="verifikasi" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i><span>Verifikasi</span>
+            </button>
+            <button onclick="switchTab('jurnal')" data-nav="jurnal" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+                <i data-lucide="file-text" class="w-5 h-5"></i><span>Jurnal</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODAL: DETAIL KPM ================= -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-3xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-tealpkh-900 text-white flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h4 id="detNama" class="font-bold text-base truncate">Detail KPM</h4>
+                    <p id="detSub" class="text-xs text-tealpkh-100 font-mono truncate">KK: -</p>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-full hover:bg-white/15 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Photos Grid: Foto Rumah & Foto KPM -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Foto Rumah Tampak Depan -->
+                    <div class="sm:col-span-2 bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="relative h-48 bg-slate-200 cursor-pointer group" onclick="openImagePreview(currentDetailKpm.fotoRumah, 'Foto Rumah Tampak Depan')">
+                            <img id="detFotoRumah" src="" alt="Foto Rumah" class="w-full h-full object-cover">
+                            <span class="absolute bottom-2 left-2 bg-slate-900/70 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i data-lucide="maximize-2" class="w-3 h-3"></i> Klik untuk perbesar
+                            </span>
+                        </div>
+                        <div class="p-2.5 flex items-center justify-between bg-white border-t border-slate-100">
+                            <span class="text-xs font-bold text-slate-700">Foto Rumah Tampak Depan</span>
+                            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-tealpkh-50 text-tealpkh-800 hover:bg-tealpkh-100 text-[11px] font-bold transition">
+                                Ganti Foto
+                                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadDetailPhoto(event, 'fotoRumah')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Foto Profil KPM -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="relative h-48 bg-slate-200 cursor-pointer" onclick="openImagePreview(currentDetailKpm.fotoKpm, 'Foto Profil KPM')">
+                            <img id="detFotoKpm" src="" alt="Foto KPM" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-2.5 flex items-center justify-between bg-white border-t border-slate-100">
+                            <span class="text-xs font-bold text-slate-700">Foto KPM</span>
+                            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-tealpkh-50 text-tealpkh-800 hover:bg-tealpkh-100 text-[11px] font-bold transition">
+                                Ganti Foto
+                                <input type="file" accept="image/*" capture="user" class="hidden" onchange="uploadDetailPhoto(event, 'fotoKpm')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Identitas & Lokasi GPS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                    <div>
+                        <p class="text-slate-500 font-medium">Nomor KK</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="detNoKk" class="font-bold text-slate-900 font-mono text-sm">-</span>
+                            <button onclick="copyText(currentDetailKpm.noKk, 'No KK disalin!')" class="text-tealpkh-700 hover:text-tealpkh-900"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 font-medium">NIK Pengurus</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="detNik" class="font-bold text-slate-900 font-mono text-sm">-</span>
+                            <button onclick="copyText(currentDetailKpm.nik, 'NIK disalin!')" class="text-tealpkh-700 hover:text-tealpkh-900"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <p class="text-slate-500 font-medium">Alamat Lengkap & Kelompok</p>
+                        <p id="detAlamat" class="font-semibold text-slate-800 mt-0.5">-</p>
+                        <p id="detKelompok" class="text-tealpkh-700 font-semibold mt-0.5">-</p>
+                    </div>
+                    <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+                        <p class="text-slate-500 font-medium mb-1.5">Titik Koordinat GPS (Latitude, Longitude)</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="detCoords" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-mono font-bold text-slate-900 text-xs">-</span>
+                            <button onclick="getLiveGpsForDetail()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition active:scale-95">
+                                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Ambil Lokasi Saat Ini
+                            </button>
+                            <button onclick="copyText(`${currentDetailKpm.lat}, ${currentDetailKpm.lng}`, 'Koordinat disalin!')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Koordinat
+                            </button>
+                            <a id="detOpenMapLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
+                                <i data-lucide="map" class="w-3.5 h-3.5"></i> Buka Peta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Komponen Badges -->
+                <div>
+                    <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Komponen PKH Dimiliki</p>
+                    <div id="detKomponenBadges" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Tabel Anggota Keluarga -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftar Anggota Keluarga (<span id="detAnggotaCount">0</span>)</h5>
+                        <button onclick="toggleAddAnggotaForm()" class="px-3 py-1.5 rounded-lg bg-tealpkh-700 hover:bg-tealpkh-800 text-white text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Anggota
+                        </button>
+                    </div>
+
+                    <!-- Inline Form Tambah Anggota -->
+                    <div id="addAnggotaInline" class="hidden p-3.5 rounded-xl bg-tealpkh-50 border border-tealpkh-200 space-y-2.5 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="agNama" placeholder="Nama Lengkap *" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                            <input type="text" id="agNik" maxlength="16" placeholder="NIK 16 Digit" class="px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono">
+                            <select id="agHub" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                                <option value="Kepala Keluarga">Kepala Keluarga</option>
+                                <option value="Istri / Pengurus">Istri / Pengurus</option>
+                                <option value="Anak">Anak</option>
+                                <option value="Orang Tua">Orang Tua</option>
+                                <option value="Famili Lain">Famili Lain</option>
+                            </select>
+                            <select id="agJk" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                                <option value="L">Laki-laki (L)</option>
+                                <option value="P">Perempuan (P)</option>
+                            </select>
+                            <input type="number" id="agUsia" placeholder="Usia (th)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                            <select id="agKomp" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                                <option value="Non-Komponen">Non-Komponen</option>
+                                <option value="Ibu Hamil">Ibu Hamil</option>
+                                <option value="AUD/Balita">AUD/Balita</option>
+                                <option value="SD">SD</option>
+                                <option value="SMP">SMP</option>
+                                <option value="SMA">SMA</option>
+                                <option value="Lansia">Lansia</option>
+                                <option value="Disabilitas">Disabilitas</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="toggleAddAnggotaForm()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-600">Batal</button>
+                            <button onclick="saveNewAnggota()" class="px-4 py-1.5 rounded-lg bg-tealpkh-700 text-white font-bold">Simpan Anggota</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-3 py-2.5 font-bold">Nama Lengkap</th>
+                                    <th class="px-3 py-2.5 font-bold">Hubungan</th>
+                                    <th class="px-3 py-2.5 font-bold">NIK</th>
+                                    <th class="px-3 py-2.5 font-bold">L/P</th>
+                                    <th class="px-3 py-2.5 font-bold">Usia</th>
+                                    <th class="px-3 py-2.5 font-bold">Komponen</th>
+                                    <th class="px-3 py-2.5 font-bold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detAnggotaTable" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-3">
+                <button onclick="editCurrentDetailKpm()" class="flex-1 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold flex items-center justify-center gap-2">
+                    <i data-lucide="pencil" class="w-4 h-4"></i> Edit Data KPM
+                </button>
+                <button onclick="closeDetailModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: TAMBAH / EDIT KPM ================= -->
+    <div id="kpmFormModal" class="fixed inset-0 z-[60] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h4 id="kfTitle" class="font-bold text-slate-900">Tambah KPM Baru</h4>
+                <button onclick="closeKpmFormModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3.5 text-sm flex-1">
+                <input type="hidden" id="kfId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. KK (16 Digit) *</label>
+                        <input type="text" id="kfNoKk" maxlength="16" placeholder="350901xxxxxxxxxx" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">NIK Pengurus (16 Digit) *</label>
+                        <input type="text" id="kfNik" maxlength="16" placeholder="350901xxxxxxxxxx" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pengurus *</label>
+                    <input type="text" id="kfNama" placeholder="Contoh: Siti Rahayu" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap (Dusun / RT / RW / Desa)</label>
+                    <input type="text" id="kfAlamat" placeholder="Dusun Krajan RT 02/01, Desa Sukamaju" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kelompok P2K2</label>
+                    <select id="kfKelompok" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm">
+                        <option value="Kelompok Melati - Desa Sukamaju">Kelompok Melati - Desa Sukamaju</option>
+                        <option value="Kelompok Mawar - Desa Harapan">Kelompok Mawar - Desa Harapan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Checkbox Komponen PKH</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="Ibu Hamil" class="kf-komp accent-tealpkh-700"> Ibu Hamil</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="AUD/Balita" class="kf-komp accent-tealpkh-700"> AUD/Balita</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="SD" class="kf-komp accent-tealpkh-700"> SD</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="SMP" class="kf-komp accent-tealpkh-700"> SMP</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="SMA" class="kf-komp accent-tealpkh-700"> SMA</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="Lansia" class="kf-komp accent-tealpkh-700"> Lansia</label>
+                        <label class="flex items-center gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"><input type="checkbox" value="Disabilitas" class="kf-komp accent-tealpkh-700"> Disabilitas</label>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-700">Koordinat GPS (Lat, Lng)</label>
+                        <button type="button" onclick="detectGpsForForm()" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Deteksi GPS</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="kfLat" placeholder="-8.172401" class="px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs">
+                        <input type="text" id="kfLng" placeholder="113.699512" class="px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <label class="cursor-pointer p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center hover:bg-slate-100 transition">
+                        <i data-lucide="home" class="w-5 h-5 mx-auto text-tealpkh-700 mb-1"></i>
+                        <span class="block text-xs font-bold text-slate-700">Upload Foto Rumah</span>
+                        <span id="kfFotoRumahLabel" class="block text-[10px] text-slate-500">Terkompresi otomatis</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleFormPhoto(event, 'fotoRumah')">
+                    </label>
+                    <label class="cursor-pointer p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center hover:bg-slate-100 transition">
+                        <i data-lucide="user" class="w-5 h-5 mx-auto text-tealpkh-700 mb-1"></i>
+                        <span class="block text-xs font-bold text-slate-700">Upload Foto KPM</span>
+                        <span id="kfFotoKpmLabel" class="block text-[10px] text-slate-500">Terkompresi otomatis</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleFormPhoto(event, 'fotoKpm')">
+                    </label>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100">
+                <button onclick="saveKpmForm()" class="w-full py-3 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white font-bold text-sm">Simpan Data KPM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: LIGHTBOX PREVIEW FOTO ================= -->
+    <div id="imageLightbox" class="fixed inset-0 z-[80] hidden bg-slate-950/90 flex flex-col items-center justify-center p-4" onclick="closeImagePreview()">
+        <p id="lightboxCaption" class="text-white text-sm font-bold mb-3"></p>
+        <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-[82vh] rounded-xl shadow-2xl border border-white/20">
+        <p class="text-slate-400 text-xs mt-3">Klik di mana saja untuk menutup</p>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[90] hidden">
+        <div class="toast-enter bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Berhasil</span>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        const STORAGE_KEY = 'sidamping_pkh_master_v3';
+
+        const KOMPONEN_LIST = ['Ibu Hamil', 'AUD/Balita', 'SD', 'SMP', 'SMA', 'Lansia', 'Disabilitas'];
+        const KOMPONEN_COLORS = {
+            'Ibu Hamil': 'bg-pink-100 text-pink-800 border-pink-200',
+            'AUD/Balita': 'bg-sky-100 text-sky-800 border-sky-200',
+            'SD': 'bg-amber-100 text-amber-800 border-amber-200',
+            'SMP': 'bg-orange-100 text-orange-800 border-orange-200',
+            'SMA': 'bg-purple-100 text-purple-800 border-purple-200',
+            'Lansia': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            'Disabilitas': 'bg-rose-100 text-rose-800 border-rose-200',
+            'Non-Komponen': 'bg-slate-100 text-slate-600 border-slate-200'
+        };
+
+        // Helper untuk menghasilkan ilustrasi SVG offline yang rapi (bukan broken image)
+        function svgAvatar(initials, bgHex) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="${bgHex}"/><circle cx="120" cy="92" r="42" fill="#ffffff" fill-opacity="0.3"/><path d="M48 216c0-40 32-64 72-64s72 24 72 64" fill="#ffffff" fill-opacity="0.3"/><text x="120" y="106" font-family="Inter,Arial,sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="#ffffff">${initials}</text></svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function svgHouse(label, roofColor, wallColor) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e0f2fe"/><rect y="260" width="600" height="100" fill="#bbf7d0"/><polygon points="150,150 300,65 450,150" fill="${roofColor}"/><rect x="175" y="150" width="250" height="130" fill="${wallColor}" rx="4"/><rect x="272" y="200" width="56" height="80" fill="#78350f" rx="4"/><rect x="200" y="175" width="46" height="44" fill="#bae6fd" stroke="#475569" stroke-width="4" rx="2"/><rect x="354" y="175" width="46" height="44" fill="#bae6fd" stroke="#475569" stroke-width="4" rx="2"/><rect x="14" y="14" width="260" height="34" rx="17" fill="#0f172a" fill-opacity="0.7"/><text x="144" y="36" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#ffffff">${label}</text></svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        const defaultData = {
+            isOnline: true,
+            kpmList: [
+                {
+                    id: 1,
+                    noKk: '3509211204100001',
+                    nik: '3509214502840001',
+                    nama: 'Siti Rahayu',
+                    alamat: 'Dusun Krajan RT 02/RW 01, Desa Sukamaju',
+                    kelompok: 'Kelompok Melati - Desa Sukamaju',
+                    lat: '-8.172401',
+                    lng: '113.699512',
+                    komponen: ['Ibu Hamil', 'SD'],
+                    fotoKpm: svgAvatar('SR', '#0F766E'),
+                    fotoRumah: svgHouse('Rumah Siti Rahayu • RT 02/01', '#991B1B', '#FEF3C7'),
+                    skorHv: 25,
+                    hvCatatan: 'Lantai semen halus, dinding bata sebagian.',
+                    anggota: [
+                        { id: 101, nama: 'Slamet Riyadi', hubungan: 'Kepala Keluarga', nik: '3509211005800001', jk: 'L', usia: 46, komponen: 'Non-Komponen' },
+                        { id: 102, nama: 'Siti Rahayu', hubungan: 'Istri / Pengurus', nik: '3509214502840001', jk: 'P', usia: 42, komponen: 'Ibu Hamil' },
+                        { id: 103, nama: 'Andi Pratama', hubungan: 'Anak', nik: '3509211508170002', jk: 'L', usia: 9, komponen: 'SD' }
+                    ]
+                },
+                {
+                    id: 2,
+                    noKk: '3509210506080003',
+                    nik: '3509216008790003',
+                    nama: 'Sumiati',
+                    alamat: 'Dusun Krajan RT 04/RW 01, Desa Sukamaju',
+                    kelompok: 'Kelompok Melati - Desa Sukamaju',
+                    lat: '-8.175120',
+                    lng: '113.702340',
+                    komponen: ['SMP', 'Lansia'],
+                    fotoKpm: svgAvatar('SM', '#0369A1'),
+                    fotoRumah: svgHouse('Rumah Sumiati • RT 04/01', '#9A3412', '#F1F5F9'),
+                    skorHv: 0,
+                    hvCatatan: 'Perlu perhatian khusus untuk lansia.',
+                    anggota: [
+                        { id: 201, nama: 'Sumiati', hubungan: 'Kepala Keluarga', nik: '3509216008790003', jk: 'P', usia: 47, komponen: 'Non-Komponen' },
+                        { id: 202, nama: 'Budi Pratama', hubungan: 'Anak', nik: '3509211203120004', jk: 'L', usia: 14, komponen: 'SMP' },
+                        { id: 203, nama: 'Mbah Karto', hubungan: 'Orang Tua', nik: '3509210101500005', jk: 'L', usia: 76, komponen: 'Lansia' }
+                    ]
+                },
+                {
+                    id: 3,
+                    noKk: '3509211909150002',
+                    nik: '3509215211880002',
+                    nama: 'Nur Hayati',
+                    alamat: 'Dusun Barat RT 01/RW 02, Desa Sukamaju',
+                    kelompok: 'Kelompok Melati - Desa Sukamaju',
+                    lat: '-8.178845',
+                    lng: '113.694210',
+                    komponen: ['AUD/Balita', 'SMA'],
+                    fotoKpm: svgAvatar('NH', '#7C3AED'),
+                    fotoRumah: svgHouse('Rumah Nur Hayati • RT 01/02', '#1E3A8A', '#E2E8F0'),
+                    skorHv: 50,
+                    hvCatatan: 'Kondisi rumah cukup layak.',
+                    anggota: [
+                        { id: 301, nama: 'Hendra Wijaya', hubungan: 'Kepala Keluarga', nik: '3509210804850002', jk: 'L', usia: 41, komponen: 'Non-Komponen' },
+                        { id: 302, nama: 'Nur Hayati', hubungan: 'Istri / Pengurus', nik: '3509215211880002', jk: 'P', usia: 38, komponen: 'Non-Komponen' },
+                        { id: 303, nama: 'Aisyah Putri', hubungan: 'Anak', nik: '3509214406230001', jk: 'P', usia: 3, komponen: 'AUD/Balita' },
+                        { id: 304, nama: 'Citra Lestari', hubungan: 'Anak', nik: '3509215909090003', jk: 'P', usia: 17, komponen: 'SMA' }
+                    ]
+                },
+                {
+                    id: 4,
+                    noKk: '3509220703140005',
+                    nik: '3509226203820005',
+                    nama: 'Endang Sulistyowati',
+                    alamat: 'Dusun Timur RT 05/RW 03, Desa Harapan',
+                    kelompok: 'Kelompok Mawar - Desa Harapan',
+                    lat: '-8.169310',
+                    lng: '113.711890',
+                    komponen: ['SD', 'Disabilitas'],
+                    fotoKpm: svgAvatar('ES', '#B45309'),
+                    fotoRumah: svgHouse('Rumah Endang S. • RT 05/03', '#7F1D1D', '#FFEDD5'),
+                    skorHv: 25,
+                    hvCatatan: 'Anak disabilitas perlu akses layanan rutin.',
+                    anggota: [
+                        { id: 401, nama: 'Joko Susilo', hubungan: 'Kepala Keluarga', nik: '3509220505780005', jk: 'L', usia: 48, komponen: 'Non-Komponen' },
+                        { id: 402, nama: 'Endang Sulistyowati', hubungan: 'Istri / Pengurus', nik: '3509226203820005', jk: 'P', usia: 44, komponen: 'Non-Komponen' },
+                        { id: 403, nama: 'Rizky Ramadhan', hubungan: 'Anak', nik: '3509221107160006', jk: 'L', usia: 10, komponen: 'SD' },
+                        { id: 404, nama: 'Sari Dewi', hubungan: 'Anak', nik: '3509226510020007', jk: 'P', usia: 24, komponen: 'Disabilitas' }
+                    ]
+                }
+            ],
+            p2k2Absen: { 1: true, 2: true, 3: false, 4: true },
+            p2k2SavedCount: 1,
+            verifikasiList: [
+                { id: 1, nama: 'Siti Rahayu', kategori: 'Kesehatan', layanan: 'Posyandu Melati 1', komponen: 'Ibu Hamil', hadir: true },
+                { id: 2, nama: 'Nur Hayati (An. Aisyah)', kategori: 'Kesehatan', layanan: 'Posyandu Melati 1', komponen: 'AUD/Balita', hadir: true },
+                { id: 3, nama: 'Siti Rahayu (An. Andi)', kategori: 'Pendidikan', layanan: 'SDN Sukamaju 01', komponen: 'SD', hadir: true },
+                { id: 4, nama: 'Sumiati (An. Budi)', kategori: 'Pendidikan', layanan: 'SMPN 1 Sukamaju', komponen: 'SMP', hadir: true }
+            ],
+            tiketList: [
+                { id: 'TKT-01', kpm: 'Sumiati', jenis: 'Saldo Belum Masuk', ket: 'Tahap 4 belum terlihat di rekening KKS Mandiri.', status: 'Proses', tgl: '28 Des 2026' },
+                { id: 'TKT-02', kpm: 'Endang Sulistyowati', jenis: 'Kartu Rusak / Lupa PIN', ket: 'Sudah pendampingan reset PIN ke Bank.', status: 'Selesai', tgl: '26 Des 2026' }
+            ],
+            jurnalList: [
+                { id: 1, waktu: '08:00', tgl: '29 Des 2026', kat: 'Master KPM', ket: 'Sinkronisasi awal 4 data Master KPM beserta titik koordinat GPS.' }
+            ]
+        };
+
+        let appData = loadData();
+        let currentTab = 'beranda';
+        let currentMasterFilter = 'Semua';
+        let currentDetailKpm = null;
+        let currentVerKat = 'Kesehatan';
+        let tempFormFotoRumah = null;
+        let tempFormFotoKpm = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Memori browser penuh! Coba gunakan foto lebih kecil.');
+            }
+            updateStats();
+        }
+
+        function addJurnal(kat, ket) {
+            const now = new Date();
+            appData.jurnalList.unshift({
+                id: Date.now(),
+                waktu: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':'),
+                tgl: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+                kat, ket
+            });
+            saveData();
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function copyText(text, msg = 'Disalin ke clipboard!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(msg);
+        }
+
+        // Image Compression Helper (keeps localStorage safe)
+        function compressImage(file, maxW, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Network Toggle
+        function renderNetwork() {
+            const btn = document.getElementById('networkToggleBtn');
+            const dot = document.getElementById('networkDot');
+            const text = document.getElementById('networkText');
+            const banner = document.getElementById('offlineBanner');
+            if (appData.isOnline) {
+                btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = 'Online';
+                banner.classList.add('hidden');
+            } else {
+                btn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-50 border-amber-200 text-amber-800';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                text.textContent = 'Offline';
+                banner.classList.remove('hidden');
+            }
+        }
+        function toggleNetworkStatus() {
+            appData.isOnline = !appData.isOnline;
+            saveData();
+            renderNetwork();
+            showToast(appData.isOnline ? 'Kembali Online & tersinkronisasi' : 'Mode Offline aktif');
+        }
+
+        // Navigation
+        function switchTab(tab) {
+            currentTab = tab;
+            ['beranda', 'masterkpm', 'p2k2', 'verifikasi', 'homevisit', 'bansos', 'jurnal'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-btn-desktop').forEach(b => {
+                const active = b.dataset.nav === tab;
+                b.className = active
+                    ? 'nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all bg-tealpkh-50 text-tealpkh-800'
+                    : 'nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-50';
+            });
+            document.querySelectorAll('.nav-btn-mobile').forEach(b => {
+                const active = b.dataset.nav === tab;
+                b.classList.toggle('text-tealpkh-700', active);
+                b.classList.toggle('text-slate-400', !active);
+            });
+
+            if (tab === 'masterkpm') { renderMasterFilters(); renderMasterKpmList(); }
+            if (tab === 'p2k2') renderP2k2List();
+            if (tab === 'verifikasi') { setVerifikasiKat(currentVerKat); resizeSigCanvas(); }
+            if (tab === 'homevisit') { populateHvSelect(); loadHvForKpm(); }
+            if (tab === 'bansos') { populateTiketSelect(); renderTiketList(); }
+            if (tab === 'jurnal') renderJurnal();
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            document.getElementById('statTotalKpm').textContent = appData.kpmList.length;
+            const p2k2Pct = Math.min(100, Math.round((appData.p2k2SavedCount / 2) * 100));
+            document.getElementById('statP2k2').textContent = p2k2Pct + '%';
+            const verDone = appData.verifikasiList.filter(v => v.hadir).length;
+            document.getElementById('statVerifikasi').textContent = `${verDone}/${appData.verifikasiList.length}`;
+            const activeTiket = appData.tiketList.filter(t => t.status !== 'Selesai').length;
+            document.getElementById('statTiket').textContent = activeTiket;
+        }
+
+        // ================= MASTER DATA KPM =================
+        function renderMasterFilters() {
+            const filters = ['Semua', ...KOMPONEN_LIST];
+            document.getElementById('masterFilterPills').innerHTML = filters.map(f => {
+                const active = currentMasterFilter === f;
+                return `<button onclick="setMasterFilter('${f}')" class="px-3.5 py-2 rounded-full text-xs font-bold border whitespace-nowrap transition active:scale-95 shrink-0 ${active ? 'bg-tealpkh-700 text-white border-tealpkh-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${f}</button>`;
+            }).join('');
+        }
+
+        function setMasterFilter(f) {
+            currentMasterFilter = f;
+            renderMasterFilters();
+            renderMasterKpmList();
+        }
+
+        function renderMasterKpmList() {
+            const q = (document.getElementById('masterSearchInput').value || '').toLowerCase();
+            const list = appData.kpmList.filter(k => {
+                const matchText = (k.nama || '').toLowerCase().includes(q) || (k.nik || '').includes(q) || (k.noKk || '').includes(q) || (k.alamat || '').toLowerCase().includes(q);
+                const matchFilter = currentMasterFilter === 'Semua' || (k.komponen || []).includes(currentMasterFilter);
+                return matchText && matchFilter;
+            });
+
+            document.getElementById('masterCountLabel').textContent = `Menampilkan ${list.length} dari ${appData.kpmList.length} KPM`;
+            const wrap = document.getElementById('masterKpmCards');
+
+            if (!list.length) {
+                wrap.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-slate-200">Data KPM tidak ditemukan.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = list.map(k => {
+                const badges = (k.komponen || []).map(c => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${KOMPONEN_COLORS[c] || KOMPONEN_COLORS['Non-Komponen']}">${c}</span>`).join('');
+                const mapUrl = `https://www.google.com/maps?q=${k.lat},${k.lng}`;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <img src="${k.fotoKpm}" alt="${k.nama}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <h4 class="text-sm font-bold text-slate-900 truncate">${k.nama}</h4>
+                                <p class="text-[11px] font-mono text-slate-500 mt-0.5">KK: ${k.noKk}</p>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[11px] font-mono text-slate-600">NIK: ${k.nik}</span>
+                                    <button onclick="copyText('${k.nik}', 'NIK disalin!')" title="Salin NIK" class="p-1 rounded bg-slate-100 hover:bg-tealpkh-100 text-tealpkh-700">
+                                        <i data-lucide="copy" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">${badges || '<span class="text-[10px] text-slate-400">Non-Komponen</span>'}</div>
+                        <p class="text-xs text-slate-600 flex items-start gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-tealpkh-600 shrink-0 mt-0.5"></i><span>${k.alamat}</span></p>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="openDetailModal(${k.id})" class="py-2 rounded-xl bg-tealpkh-700 hover:bg-tealpkh-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Detail
+                            </button>
+                            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Navigasi
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openDetailModal(id) {
+            const k = appData.kpmList.find(x => x.id === id);
+            if (!k) return;
+            currentDetailKpm = k;
+            document.getElementById('detNama').textContent = k.nama;
+            document.getElementById('detSub').textContent = `No. KK: ${k.noKk}`;
+            document.getElementById('detNoKk').textContent = k.noKk;
+            document.getElementById('detNik').textContent = k.nik;
+            document.getElementById('detAlamat').textContent = k.alamat;
+            document.getElementById('detKelompok').textContent = k.kelompok;
+            document.getElementById('detCoords').textContent = `${k.lat}, ${k.lng}`;
+            document.getElementById('detOpenMapLink').href = `https://www.google.com/maps?q=${k.lat},${k.lng}`;
+            document.getElementById('detFotoRumah').src = k.fotoRumah;
+            document.getElementById('detFotoKpm').src = k.fotoKpm;
+            document.getElementById('detKomponenBadges').innerHTML = (k.komponen || []).map(c =>
+                `<span class="text-xs font-bold px-2.5 py-1 rounded-full border ${KOMPONEN_COLORS[c] || KOMPONEN_COLORS['Non-Komponen']}">${c}</span>`
+            ).join('') || '<span class="text-xs text-slate-400">Belum ada komponen</span>';
+
+            renderDetailAnggota();
+            document.getElementById('addAnggotaInline').classList.add('hidden');
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+
+        function renderDetailAnggota() {
+            const rows = currentDetailKpm.anggota || [];
+            document.getElementById('detAnggotaCount').textContent = rows.length;
+            document.getElementById('detAnggotaTable').innerHTML = rows.map(a => `
+                <tr>
+                    <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${a.nama}</td>
+                    <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${a.hubungan}</td>
+                    <td class="px-3 py-2.5 font-mono text-slate-600 whitespace-nowrap">${a.nik || '-'}</td>
+                    <td class="px-3 py-2.5 text-slate-700">${a.jk}</td>
+                    <td class="px-3 py-2.5 text-slate-700">${a.usia} th</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${KOMPONEN_COLORS[a.komponen] || KOMPONEN_COLORS['Non-Komponen']}">${a.komponen}</span></td>
+                    <td class="px-3 py-2.5 text-right"><button onclick="deleteAnggota(${a.id})" class="text-rose-600 hover:underline font-bold">Hapus</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleAddAnggotaForm() {
+            document.getElementById('addAnggotaInline').classList.toggle('hidden');
+        }
+
+        function saveNewAnggota() {
+            const nama = document.getElementById('agNama').value.trim();
+            if (!nama) return showToast('Nama anggota wajib diisi');
+            const komp = document.getElementById('agKomp').value;
+            currentDetailKpm.anggota.push({
+                id: Date.now(),
+                nama,
+                nik: document.getElementById('agNik').value.trim(),
+                hubungan: document.getElementById('agHub').value,
+                jk: document.getElementById('agJk').value,
+                usia: Number(document.getElementById('agUsia').value) || 0,
+                komponen: komp
+            });
+            if (komp !== 'Non-Komponen' && !currentDetailKpm.komponen.includes(komp)) {
+                currentDetailKpm.komponen.push(komp);
+            }
+            addJurnal('Master KPM', `Menambah anggota ${nama} (${komp}) di KK ${currentDetailKpm.nama}.`);
+            document.getElementById('agNama').value = '';
+            document.getElementById('agNik').value = '';
+            document.getElementById('agUsia').value = '';
+            toggleAddAnggotaForm();
+            openDetailModal(currentDetailKpm.id);
+            renderMasterKpmList();
+            showToast('Anggota keluarga ditambahkan');
+        }
+
+        function deleteAnggota(agId) {
+            currentDetailKpm.anggota = currentDetailKpm.anggota.filter(a => a.id !== agId);
+            saveData();
+            renderDetailAnggota();
+            showToast('Anggota dihapus');
+        }
+
+        function uploadDetailPhoto(event, field) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const maxW = field === 'fotoRumah' ? 800 : 400;
+            compressImage(file, maxW, 0.72, dataUrl => {
+                currentDetailKpm[field] = dataUrl;
+                addJurnal('Master KPM', `Memperbarui ${field === 'fotoRumah' ? 'Foto Rumah' : 'Foto Profil'} atas nama ${currentDetailKpm.nama}.`);
+                openDetailModal(currentDetailKpm.id);
+                renderMasterKpmList();
+                showToast('Foto berhasil diperbarui');
+            });
+        }
+
+        function getLiveGpsForDetail() {
+            if (!navigator.geolocation) return showToast('Browser tidak mendukung GPS');
+            showToast('Mengambil lokasi GPS...');
+            navigator.geolocation.getCurrentPosition(pos => {
+                currentDetailKpm.lat = pos.coords.latitude.toFixed(6);
+                currentDetailKpm.lng = pos.coords.longitude.toFixed(6);
+                addJurnal('Master KPM', `Memperbarui koordinat GPS rumah ${currentDetailKpm.nama}.`);
+                openDetailModal(currentDetailKpm.id);
+                renderMasterKpmList();
+                showToast('Koordinat GPS diperbarui!');
+            }, () => showToast('Gagal mengambil GPS (izin lokasi ditolak)'));
+        }
+
+        function openImagePreview(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption;
+            document.getElementById('imageLightbox').classList.remove('hidden');
+        }
+        function closeImagePreview() { document.getElementById('imageLightbox').classList.add('hidden'); }
+
+        // Add / Edit KPM Form
+        function editCurrentDetailKpm() {
+            closeDetailModal();
+            openKpmFormModal(currentDetailKpm.id);
+        }
+
+        function openKpmFormModal(id = null) {
+            tempFormFotoRumah = null;
+            tempFormFotoKpm = null;
+            document.getElementById('kfFotoRumahLabel').textContent = 'Terkompresi otomatis';
+            document.getElementById('kfFotoKpmLabel').textContent = 'Terkompresi otomatis';
+
+            if (id) {
+                const k = appData.kpmList.find(x => x.id === id);
+                document.getElementById('kfTitle').textContent = 'Edit Data KPM';
+                document.getElementById('kfId').value = k.id;
+                document.getElementById('kfNoKk').value = k.noKk;
+                document.getElementById('kfNik').value = k.nik;
+                document.getElementById('kfNama').value = k.nama;
+                document.getElementById('kfAlamat').value = k.alamat;
+                document.getElementById('kfKelompok').value = k.kelompok;
+                document.getElementById('kfLat').value = k.lat;
+                document.getElementById('kfLng').value = k.lng;
+                document.querySelectorAll('.kf-komp').forEach(cb => { cb.checked = (k.komponen || []).includes(cb.value); });
+            } else {
+                document.getElementById('kfTitle').textContent = 'Tambah KPM Baru';
+                document.getElementById('kfId').value = '';
+                document.getElementById('kfNoKk').value = '';
+                document.getElementById('kfNik').value = '';
+                document.getElementById('kfNama').value = '';
+                document.getElementById('kfAlamat').value = '';
+                document.getElementById('kfLat').value = '-8.172500';
+                document.getElementById('kfLng').value = '113.700000';
+                document.querySelectorAll('.kf-komp').forEach(cb => { cb.checked = false; });
+            }
+            document.getElementById('kpmFormModal').classList.remove('hidden');
+        }
+
+        function closeKpmFormModal() { document.getElementById('kpmFormModal').classList.add('hidden'); }
+
+        function detectGpsForForm() {
+            if (!navigator.geolocation) return showToast('Browser tidak mendukung GPS');
+            navigator.geolocation.getCurrentPosition(pos => {
+                document.getElementById('kfLat').value = pos.coords.latitude.toFixed(6);
+                document.getElementById('kfLng').value = pos.coords.longitude.toFixed(6);
+                showToast('Koordinat GPS terdeteksi!');
+            }, () => showToast('Gagal mendeteksi lokasi GPS'));
+        }
+
+        function handleFormPhoto(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, type === 'fotoRumah' ? 800 : 400, 0.72, url => {
+                if (type === 'fotoRumah') {
+                    tempFormFotoRumah = url;
+                    document.getElementById('kfFotoRumahLabel').textContent = 'Foto Rumah siap disimpan ✓';
+                } else {
+                    tempFormFotoKpm = url;
+                    document.getElementById('kfFotoKpmLabel').textContent = 'Foto KPM siap disimpan ✓';
+                }
+            });
+        }
+
+        function saveKpmForm() {
+            const idVal = document.getElementById('kfId').value;
+            const noKk = document.getElementById('kfNoKk').value.trim();
+            const nik = document.getElementById('kfNik').value.trim();
+            const nama = document.getElementById('kfNama').value.trim();
+            if (!noKk || !nik || !nama) return showToast('No KK, NIK, dan Nama wajib diisi');
+
+            const komponen = Array.from(document.querySelectorAll('.kf-komp:checked')).map(c => c.value);
+            const alamat = document.getElementById('kfAlamat').value.trim() || '-';
+            const kelompok = document.getElementById('kfKelompok').value;
+            const lat = document.getElementById('kfLat').value.trim() || '-8.172500';
+            const lng = document.getElementById('kfLng').value.trim() || '113.700000';
+
+            if (idVal) {
+                const k = appData.kpmList.find(x => x.id === Number(idVal));
+                Object.assign(k, { noKk, nik, nama, alamat, kelompok, lat, lng, komponen });
+                if (tempFormFotoRumah) k.fotoRumah = tempFormFotoRumah;
+                if (tempFormFotoKpm) k.fotoKpm = tempFormFotoKpm;
+                addJurnal('Master KPM', `Memperbarui data KPM: ${nama}.`);
+            } else {
+                const initials = nama.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                appData.kpmList.unshift({
+                    id: Date.now(), noKk, nik, nama, alamat, kelompok, lat, lng, komponen,
+                    fotoKpm: tempFormFotoKpm || svgAvatar(initials, '#0D9488'),
+                    fotoRumah: tempFormFotoRumah || svgHouse(`Rumah ${nama}`, '#991B1B', '#F8FAFC'),
+                    skorHv: 0, hvCatatan: '',
+                    anggota: [{ id: Date.now() + 1, nama, hubungan: 'Istri / Pengurus', nik, jk: 'P', usia: 35, komponen: komponen[0] || 'Non-Komponen' }]
+                });
+                addJurnal('Master KPM', `Menambah KPM baru: ${nama} (KK: ${noKk}).`);
+            }
+            closeKpmFormModal();
+            renderMasterKpmList();
+            showToast('Data KPM berhasil disimpan!');
+        }
+
+        // ================= P2K2 / FDS =================
+        function renderP2k2List() {
+            const grp = document.getElementById('p2k2GroupSelect').value;
+            const members = appData.kpmList.filter(k => k.kelompok === grp);
+            let hadir = 0;
+            document.getElementById('p2k2MemberList').innerHTML = members.map(m => {
+                const ok = !!appData.p2k2Absen[m.id];
+                if (ok) hadir++;
+                return `
+                    <label class="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${ok ? 'checked' : ''} onchange="appData.p2k2Absen[${m.id}]=this.checked; renderP2k2List();" class="w-5 h-5 accent-tealpkh-700 rounded">
+                            <div><p class="text-sm font-bold text-slate-900">${m.nama}</p><p class="text-xs text-slate-500">${(m.komponen || []).join(', ')}</p></div>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">${ok ? 'Hadir' : 'Tidak Hadir'}</span>
+                    </label>
+                `;
+            }).join('');
+            document.getElementById('p2k2BadgeCount').textContent = `${hadir}/${members.length} Hadir`;
+        }
+
+        function drawWatermark(imgSrc) {
+            const canvas = document.getElementById('p2k2Canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = 720;
+                canvas.height = Math.round((img.height / img.width) * 720) || 400;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+                ctx.fillRect(0, canvas.height - 84, canvas.width, 84);
+                const now = new Date();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 16px Inter, sans-serif';
+                ctx.fillText(`P2K2 SiDamping • ${document.getElementById('p2k2GroupSelect').value}`, 16, canvas.height - 54);
+                ctx.fillStyle = '#99f6e4';
+                ctx.font = '14px Inter, sans-serif';
+                ctx.fillText(`${now.toLocaleDateString('id-ID')} ${now.toLocaleTimeString('id-ID')} WIB • GPS: -8.172401, 113.699512`, 16, canvas.height - 26);
+                document.getElementById('p2k2PhotoPreviewWrap').classList.remove('hidden');
+            };
+            img.src = imgSrc;
+        }
+        function handleP2k2Photo(e) {
+            const f = e.target.files[0];
+            if (f) compressImage(f, 800, 0.8, url => drawWatermark(url));
+        }
+        function simulateP2k2Photo() { drawWatermark(svgHouse('Dokumentasi Pertemuan P2K2', '#0F766E', '#F0FDFA')); }
+        function clearP2k2Photo() { document.getElementById('p2k2PhotoPreviewWrap').classList.add('hidden'); }
+        function saveP2k2() {
+            const grp = document.getElementById('p2k2GroupSelect').value;
+            appData.p2k2SavedCount = Math.min(2, appData.p2k2SavedCount + 1);
+            addJurnal('P2K2', `Menyimpan E-Absensi ${grp}.`);
+            showToast('Absensi P2K2 berhasil disimpan');
+        }
+
+        // ================= VERIFIKASI & SIGNATURE =================
+        function setVerifikasiKat(kat) {
+            currentVerKat = kat;
+            document.getElementById('btnVerKes').className = kat === 'Kesehatan' ? 'flex-1 py-2.5 rounded-lg text-xs font-bold bg-white text-tealpkh-800 shadow-sm' : 'flex-1 py-2.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('btnVerPen').className = kat === 'Pendidikan' ? 'flex-1 py-2.5 rounded-lg text-xs font-bold bg-white text-tealpkh-800 shadow-sm' : 'flex-1 py-2.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('verSignerRole').textContent = kat === 'Kesehatan' ? 'Bidan Desa / Kader Posyandu' : 'Operator Sekolah / Guru Kelas';
+            document.getElementById('verifikasiList').innerHTML = appData.verifikasiList.filter(v => v.kategori === kat).map(v => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3 shadow-sm">
+                    <div><p class="text-sm font-bold text-slate-900">${v.nama}</p><p class="text-xs text-slate-500">${v.layanan} • ${v.komponen}</p></div>
+                    <button onclick="toggleVer(${v.id})" class="px-3 py-1.5 rounded-full text-xs font-bold ${v.hadir ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${v.hadir ? 'Hadir' : 'Absen'}</button>
+                </div>
+            `).join('');
+        }
+        function toggleVer(id) {
+            const v = appData.verifikasiList.find(x => x.id === id);
+            if (v) { v.hadir = !v.hadir; saveData(); setVerifikasiKat(currentVerKat); }
+        }
+        const sigCanvas = document.getElementById('signatureCanvas');
+        const sigCtx = sigCanvas.getContext('2d');
+        let drawing = false;
+        function resizeSigCanvas() {
+            const w = sigCanvas.parentElement.clientWidth;
+            if (w > 0) { sigCanvas.width = w; sigCanvas.height = 160; sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0F172A'; }
+        }
+        function sigPos(e) {
+            const r = sigCanvas.getBoundingClientRect();
+            const pt = e.touches ? e.touches[0] : e;
+            return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+        }
+        sigCanvas.addEventListener('mousedown', e => { drawing = true; const p = sigPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
+        sigCanvas.addEventListener('mousemove', e => { if (!drawing) return; const p = sigPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
+        window.addEventListener('mouseup', () => drawing = false);
+        sigCanvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = sigPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); }, { passive: false });
+        sigCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = sigPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); }, { passive: false });
+        sigCanvas.addEventListener('touchend', () => drawing = false);
+        function clearSignature() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+        function saveVerifikasi() {
+            const signer = document.getElementById('verSignerName').value.trim() || 'Petugas Fasilitas';
+            addJurnal('Verifikasi', `Berita Acara ${currentVerKat} disimpan (TTD: ${signer}).`);
+            clearSignature();
+            document.getElementById('verSignerName').value = '';
+            showToast('Berita Acara verifikasi disimpan');
+        }
+
+        // ================= HOME VISIT =================
+        function populateHvSelect() {
+            document.getElementById('hvKpmSelect').innerHTML = appData.kpmList.map(k => `<option value="${k.id}">${k.nama} - ${k.alamat}</option>`).join('');
+        }
+        function loadHvForKpm() {
+            const k = appData.kpmList.find(x => x.id === Number(document.getElementById('hvKpmSelect').value));
+            if (!k) return;
+            const checks = Math.round((k.skorHv || 0) / 25);
+            document.querySelectorAll('.hv-check').forEach((c, i) => c.checked = i < checks);
+            document.getElementById('hvCatatan').value = k.hvCatatan || '';
+            calcHvScore();
+        }
+        function calcHvScore() {
+            const pts = Array.from(document.querySelectorAll('.hv-check')).filter(c => c.checked).length * 25;
+            document.getElementById('hvScoreBadge').textContent = `${pts}/100`;
+            document.getElementById('hvStatusText').textContent = pts >= 75 ? 'Layak Diusulkan Graduasi Mandiri' : 'Masih Layak Menerima Bantuan';
+        }
+        function saveHomeVisit() {
+            const k = appData.kpmList.find(x => x.id === Number(document.getElementById('hvKpmSelect').value));
+            if (!k) return;
+            const pts = Array.from(document.querySelectorAll('.hv-check')).filter(c => c.checked).length * 25;
+            k.skorHv = pts;
+            k.hvCatatan = document.getElementById('hvCatatan').value.trim();
+            addJurnal('Home Visit', `Skoring rumah ${k.nama}: ${pts}/100.`);
+            showToast('Hasil Home Visit tersimpan');
+        }
+
+        // ================= BANSOS / TIKET =================
+        function populateTiketSelect() {
+            document.getElementById('tiketKpmSelect').innerHTML = appData.kpmList.map(k => `<option value="${k.nama}">${k.nama}</option>`).join('');
+        }
+        function addTiket() {
+            const kpm = document.getElementById('tiketKpmSelect').value;
+            const jenis = document.getElementById('tiketJenisSelect').value;
+            const ket = document.getElementById('tiketKetInput').value.trim() || 'Menunggu tindak lanjut bank penyalur.';
+            const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            appData.tiketList.unshift({ id: `TKT-0${appData.tiketList.length + 1}`, kpm, jenis, ket, status: 'Baru', tgl });
+            addJurnal('Tiket KKS', `Laporan kendala ${jenis} a.n. ${kpm}.`);
+            document.getElementById('tiketKetInput').value = '';
+            renderTiketList();
+            showToast('Tiket kendala KKS ditambahkan');
+        }
+        function cycleTiket(id) {
+            const t = appData.tiketList.find(x => x.id === id);
+            const order = ['Baru', 'Proses', 'Selesai'];
+            t.status = order[(order.indexOf(t.status) + 1) % order.length];
+            saveData();
+            renderTiketList();
+        }
+        function renderTiketList() {
+            document.getElementById('tiketListContainer').innerHTML = appData.tiketList.map(t => {
+                const cls = t.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : (t.status === 'Proses' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-bold text-slate-900">${t.kpm} <span class="text-xs font-normal text-slate-400">(${t.id})</span></p>
+                            <button onclick="cycleTiket('${t.id}')" class="px-3 py-1 rounded-full text-xs font-bold ${cls}">${t.status}</button>
+                        </div>
+                        <p class="text-xs font-semibold text-amber-700">${t.jenis}</p>
+                        <p class="text-xs text-slate-600">${t.ket}</p>
+                        <p class="text-[11px] text-slate-400">${t.tgl} • Klik badge status untuk ubah</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= JURNAL =================
+        function renderJurnal() {
+            document.getElementById('jurnalListContainer').innerHTML = appData.jurnalList.map(j => `
+                <div class="print-card bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-start gap-3">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
+                        <p class="text-xs font-extrabold text-tealpkh-700">${j.waktu}</p>
+                        <p class="text-[10px] text-slate-500">${j.tgl.slice(0, 6)}</p>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-tealpkh-50 text-tealpkh-800 mb-1">${j.kat}</span>
+                        <p class="text-xs text-slate-800">${j.ket}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function copyJurnal() {
+            const text = appData.jurnalList.map(j => `[${j.tgl} ${j.waktu}] (${j.kat}) ${j.ket}`).join('\n');
+            copyText(text, 'Teks jurnal berhasil disalin!');
+        }
+
+        // Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            renderNetwork();
+            updateStats();
+            switchTab('beranda');
+        });
+    </script>
+</body>
+</html>
